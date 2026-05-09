@@ -28,6 +28,7 @@ import com.eziohe.eziopicturebackend.mapper.PictureMapper;
 import com.eziohe.eziopicturebackend.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.jsoup.Jsoup;
+import org.jsoup.internal.StringUtil;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
@@ -114,8 +115,12 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
         //构造要入库的图片信息
         Picture picture = new Picture();
         picture.setUrl(uploadPictureResult.getUrl());
-        picture.setName(uploadPictureResult.getPicName());
-        picture.setName(uploadPictureResult.getPicName());
+        //支持外层传递图片名称
+        String picName = uploadPictureResult.getPicName();
+        if(pictureUploadRequest!=null&& StrUtil.isNotBlank(pictureUploadRequest.getPicName())){
+            picName=pictureUploadRequest.getPicName();
+        }
+        picture.setName(picName);
         picture.setPicSize(uploadPictureResult.getPicSize());
         picture.setPicWidth(uploadPictureResult.getPicWidth());
         picture.setPicHeight(uploadPictureResult.getPicHeight());
@@ -287,6 +292,10 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
         String searchText = pictureUploadByBatchRequest.getSearchText();
         Integer count = pictureUploadByBatchRequest.getCount();
         ThrowUtils.throwIf(count > 30, ErrorCode.PARAMS_ERROR, "最多 30 条");
+        String namePrefix = pictureUploadByBatchRequest.getNamePrefix();
+        if(StrUtil.isBlank(namePrefix)){
+            namePrefix=searchText;
+        }
         //抓取内容
         String fetchUrl = String.format("https://cn.bing.com/images/async?q=%s&mmasync=1", searchText);
         Document document;
@@ -306,15 +315,33 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
         int uploadCount = 0;
         for(Element imgElement : imgElementList){
             String fileUrl = imgElement.attr("src");
-            if(StrUtil.isNotEmpty(fileUrl)){
+            if(StrUtil.isBlank(fileUrl)){
                 log.info("当前链接为空，已跳过: {}", fileUrl);
                 continue;
             }
             //处理图片的地址，防止转义或者和对象存储冲突的问题
+            int questionMarkIndex = fileUrl.indexOf("?");
+            if (questionMarkIndex > -1) {
+                fileUrl = fileUrl.substring(0, questionMarkIndex);
+            }
+            PictureUploadRequest pictureUploadRequest = new PictureUploadRequest();
+            pictureUploadRequest.setFileUrl(fileUrl);
+            pictureUploadRequest.setPicName(namePrefix+(uploadCount+1));
+            try{
+                PictureVO pictureVO = this.uploadPicture(fileUrl, pictureUploadRequest, loginUser);
+                log.info("图片上传成功，id= {}",pictureVO.getId());
+                uploadCount++;
+            }catch (Exception e){
+                log.error("图片上传失败",e);
+                continue;
+            }
+            if (uploadCount>=count) {
+                break;
+            }
 
         }
         //上传图片
-        return 0;
+        return uploadCount;
     }
 
 }

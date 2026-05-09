@@ -247,6 +247,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         if(user == null){
             return false;
         }
-        return !UserRoleEnum.ADMIN.getValue().equals(user.getUserRole());
+        return UserRoleEnum.ADMIN.getValue().equals(user.getUserRole());
     }
 }
