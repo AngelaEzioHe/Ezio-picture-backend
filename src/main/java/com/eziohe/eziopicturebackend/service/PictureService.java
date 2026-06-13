@@ -2,10 +2,7 @@ package com.eziohe.eziopicturebackend.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.eziohe.eziopicturebackend.model.dto.picture.PictureQueryRequest;
-import com.eziohe.eziopicturebackend.model.dto.picture.PictureReviewRequest;
-import com.eziohe.eziopicturebackend.model.dto.picture.PictureUploadByBatchRequest;
-import com.eziohe.eziopicturebackend.model.dto.picture.PictureUploadRequest;
+import com.eziohe.eziopicturebackend.model.dto.picture.*;
 import com.eziohe.eziopicturebackend.model.entity.Picture;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.eziohe.eziopicturebackend.model.entity.User;
@@ -95,5 +92,26 @@ public interface PictureService extends IService<Picture> {
      * @param oldPicture
      */
     void clearPictureFile(Picture oldPicture);
+
+    /**
+     * 删除图片
+     * @param pictureId
+     * @param loginUser
+     */
+    void deletePicture(long pictureId, User loginUser);
+
+    /**
+     * 编辑图片
+     * @param pictureEditRequest
+     * @param loginUser
+     */
+    void editPicture(PictureEditRequest pictureEditRequest, User loginUser);
+
+    /**
+     * 校验空间图片的权限
+     * @param loginUser
+     * @param picture
+     */
+    void checkPictureAuth(User loginUser, Picture picture);
 
 }
