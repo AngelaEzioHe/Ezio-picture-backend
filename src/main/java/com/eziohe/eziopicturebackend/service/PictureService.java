@@ -2,6 +2,8 @@ package com.eziohe.eziopicturebackend.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.eziohe.eziopicturebackend.api.aliyunai.model.CreateOutPaintingTaskRequest;
+import com.eziohe.eziopicturebackend.api.aliyunai.model.CreateOutPaintingTaskResponse;
 import com.eziohe.eziopicturebackend.model.dto.picture.*;
 import com.eziohe.eziopicturebackend.model.entity.Picture;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -131,4 +133,11 @@ public interface PictureService extends IService<Picture> {
      */
     void editPictureByBatch(PictureEditByBatchRequest pictureEditByBatchRequest,User loginUser);
 
+
+    /**
+     * 创建扩图任务
+     * @param createPictureOutPaintingTaskRequest
+     * @param loginUser
+     */
+    CreateOutPaintingTaskResponse createPictureOutPaintingTask(CreatePictureOutPaintingTaskRequest createPictureOutPaintingTaskRequest, User loginUser);
 }

@@ -54,3 +54,7 @@ knife4j:
         api-rule: package
         api-rule-resources:
           - com.eziohe.eziopicturebackend.controller
+
+# 阿里云 AI 配置
+aliYunAi:
+  apiKey: sk-ws-H.EDYMLHE.ceKh.MEUCIEmSrfdY5db8DwpdS3J2jT17X091lOTUBcQ5vefPfdLQAiEAuelQohC2utxE-ciU9OzDRH8ZhqQHLO5vSkPhU_c2n6c
